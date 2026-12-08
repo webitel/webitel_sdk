@@ -10,7 +10,7 @@ import { camelizeKeys } from './utils'
  * Превʼю чату (camelCase), яке віддає геттер `Task.thread`.
  */
 export interface ThreadPreview
-  extends Pick<ThreadModel, 'id' | 'members' | 'subject'> {
+  extends Pick<ThreadModel, 'id' | 'members' | 'subject' | 'conversation_id'> {
   lastMsg?: string
 }
 
@@ -23,6 +23,7 @@ export interface RawThreadPreview {
   members: ThreadPreview['members']
   subject: ThreadPreview['subject']
   last_msg?: ThreadPreview['lastMsg']
+  conversation_id: ThreadPreview['conversation_id']
 }
 
 export interface Reporting {
@@ -1033,6 +1034,10 @@ export class Task {
     }
 
     return camelizeKeys(raw) as ThreadPreview
+  }
+
+  get threadConversationID(): string {
+    return this.distribute.communication.thread?.conversation_id ?? ''
   }
 
   /**
