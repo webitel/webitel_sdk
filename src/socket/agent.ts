@@ -378,6 +378,7 @@ type OfflineMember = {
 export interface OfflineMemberList {
   items: OfflineMember[]
   next?: boolean
+  total?:number
 }
 
 const formatStatusPreset = (statusPreset?: Lookup): Lookup | undefined => {
@@ -964,7 +965,8 @@ export class Agent {
     q: string,
     page: number,
     perPage: number,
-    sort: string = ''
+    sort: string = '',
+    fields: string[] = []
   ): Promise<OfflineMemberList> {
     this._listOfflineMembers = (await this.client.request(
       `cc_fetch_offline_members`,
@@ -974,6 +976,7 @@ export class Agent {
         q,
         per_page: perPage,
         sort: sort,
+        fields: fields
       }
     )) as OfflineMemberList
 
