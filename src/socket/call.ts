@@ -162,6 +162,7 @@ export interface OutboundCallRequest {
   stream?: MediaStream
   /** Додаткові параметри дзвінка. */
   params?: CallParameters
+  correlation_id?: string
 }
 
 /**
@@ -496,6 +497,7 @@ export interface CallInfo extends CallEventData, ContactDataEvent, VideoData {
   meeting_id?: string
   hide_number?: boolean
   is_consult_to_queue?: boolean
+  correlation_id?: string
 }
 
 /**
@@ -628,6 +630,7 @@ export class Call {
   video: VideoMediaFlow | null
   remoteVideo: VideoMediaFlow | null
   conversation: Conversation | null
+  _correlation_id: string = ""
 
   /**
    * Конструктор класу Call.
@@ -668,6 +671,10 @@ export class Call {
 
     if (callInfo.eavesdrop) {
       this._eavesdrop = callInfo.eavesdrop
+    }
+
+    if (callInfo.correlation_id) {
+      this._correlation_id = callInfo.correlation_id
     }
 
     this.originate = callInfo.originate || false
@@ -758,6 +765,10 @@ export class Call {
    */
   get allowTransfer(): boolean {
     return !(this.answeredAt === 0 && this.queue) && this.allowHangup
+  }
+
+  get correlationId(): string {
+    return this._correlation_id
   }
 
   /**
