@@ -496,6 +496,7 @@ export interface CallInfo extends CallEventData, ContactDataEvent, VideoData {
   meeting_id?: string
   hide_number?: boolean
   is_consult_to_queue?: boolean
+  sock_id?: string
 }
 
 /**
@@ -628,6 +629,7 @@ export class Call {
   video: VideoMediaFlow | null
   remoteVideo: VideoMediaFlow | null
   conversation: Conversation | null
+  _socket_id: string = ""
 
   /**
    * Конструктор класу Call.
@@ -668,6 +670,10 @@ export class Call {
 
     if (callInfo.eavesdrop) {
       this._eavesdrop = callInfo.eavesdrop
+    }
+
+    if (callInfo.sock_id) {
+      this._socket_id = callInfo.sock_id
     }
 
     this.originate = callInfo.originate || false
@@ -732,6 +738,14 @@ export class Call {
     return this.queue && this.queue.manual_distribution === 'true'
   }
 
+  get socketId(): string{
+    return this._socket_id
+  }
+
+  public isFromThisInstance(): boolean {
+    return this.socketId === this.client.instanceId
+  }
+
   /**
    * Отримує тривалість дзвінка.
    * @returns Тривалість дзвінка в секундах.
@@ -759,6 +773,8 @@ export class Call {
   get allowTransfer(): boolean {
     return !(this.answeredAt === 0 && this.queue) && this.allowHangup
   }
+
+
 
   /**
    * Перевіряє, чи дозволено завершення дзвінка.
